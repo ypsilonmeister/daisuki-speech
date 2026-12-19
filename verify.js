@@ -1,4 +1,4 @@
-// 演説ジェネレーターの検証: 語彙データの形式と、chant-engine 結合での生成構造（v0.7.0: 原文の構成・後半つき）。
+// 演説ジェネレーターの検証: 語彙データの形式と、chant-engine 結合での生成構造（v0.7.1: 原文の構成・量・後半つき）。
 // 使い方: node verify.js（chant-engine のチェックアウトが必要）
 const fs = require('fs');
 const path = require('path');
@@ -58,9 +58,9 @@ DATA.forEach((row, k) => {
     if (lines[4] !== '『' + row.name + '！ ' + row.name + '！ ' + row.name + '！』') ok = false;
     if (lines[5] !== 'よろしい ならば' + row.result + 'だ') ok = false;
     if (lines[1][lines[1].length - 1] !== 'この世で行われる ありとあらゆる' + row.name + 'が大好きだ') ok = false;
-    if (!Array.isArray(values[0]) || values[0].length < 5 || values[0].length > 7) ok = false;
-    if (!Array.isArray(values[1]) || values[1].length < 6 || values[1].length > 9) ok = false;
-    if (!Array.isArray(values[2]) || values[2].length < 4 || values[2].length > 6) ok = false;
+    if (!Array.isArray(values[0]) || values[0].length < 7 || values[0].length > 8) ok = false;
+    if (!Array.isArray(values[1]) || values[1].length < 9 || values[1].length > 10) ok = false;
+    if (!Array.isArray(values[2]) || values[2].length < 9 || values[2].length > 12) ok = false;
     if (new Set(values[0]).size !== values[0].length || new Set(values[1]).size !== values[1].length || new Set(values[2]).size !== values[2].length) ok = false;
     if (!lines[3][0].includes(row.name + 'を') || !lines[3][0].includes(row.name + 'を望んでいる')) ok = false;
     if (lines[3].length !== 6 || lines[3][3] !== row.asks[0] || lines[3][4] !== row.asks[1] || lines[3][5] !== row.asks[2]) ok = false;
