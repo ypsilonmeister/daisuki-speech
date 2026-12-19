@@ -88,7 +88,7 @@
     speechEl.innerHTML = '';
     lines.forEach((line, ui) => {
       const div = document.createElement('div');
-      div.className = 'line' + (voices[ui] === 'crowd' ? ' crowd' : '') + (ui === 0 ? ' decl' : '') + (ui === lines.length - 1 ? ' finale' : '');
+      div.className = 'line' + (voices[ui] === 'crowd' ? ' crowd' : '') + (ui === 0 ? ' decl' : '') + (ui === 5 || ui === lines.length - 1 ? ' finale' : '');
       if (engine.isLocked(ui)) div.classList.add('locked');
       const txt = document.createElement('span');
       txt.className = 'txt';
@@ -102,7 +102,7 @@
         render();
       });
       div.appendChild(txt);
-      const hasSlots = [1, 2, 3, 4].includes(ui);
+      const hasSlots = [1, 2, 3].includes(ui);
       if (hasSlots) {
         const ctl = document.createElement('span');
         ctl.className = 'ctl';
@@ -143,7 +143,7 @@
     const flat = [];
     lines.forEach((line, ui) => {
       const parts = Array.isArray(line) ? line : [String(line)];
-      parts.forEach((p) => flat.push({ text: p, voice: voices[ui], finale: ui === lines.length - 1, decl: ui === 0 }));
+      parts.forEach((p) => flat.push({ text: p, voice: voices[ui], finale: ui === 5 || ui === lines.length - 1, decl: ui === 0 }));
       flat.push({ text: '', gap: true });
     });
     const W = 1200, M = 84;
