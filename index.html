@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>（作品名未定）｜ 演説ジェネレーター</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; background: #171310; color: #ece5d8; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 48px; }
+  header { text-align: center; margin-bottom: 6px; }
+  h1 { font-size: 26px; letter-spacing: .14em; margin: 6px 0 2px; color: #f3ead9; }
+  .sub { color: #b8a888; font-size: 13px; letter-spacing: .2em; }
+  .rule { border: none; border-top: 1px solid #4a3d2c; margin: 16px auto; max-width: 420px; }
+  .subjects { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 20px; }
+  .subjects button { font: inherit; font-size: 14px; padding: 7px 16px; border: 1px solid #6b5836; background: #221b14; color: #d9c9a3; border-radius: 999px; cursor: pointer; }
+  .subjects button.active { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; }
+  .speech { background: linear-gradient(180deg, #1f1913, #1a1510); border: 1px solid #4a3d2c; border-radius: 10px; padding: 28px 26px; }
+  .line { position: relative; padding: 10px 44px 10px 6px; border-radius: 8px; font-size: 17px; line-height: 1.9; white-space: pre-wrap; }
+  .line + .line { margin-top: 8px; }
+  .line:hover { background: rgba(255, 240, 210, .04); }
+  .line.locked { background: rgba(232, 179, 75, .07); }
+  .line .txt { cursor: pointer; }
+  .line.crowd { text-align: center; font-size: 21px; font-weight: 700; color: #e8b34b; letter-spacing: .12em; }
+  .line.finale { text-align: center; font-size: 24px; font-weight: 700; color: #e2603f; letter-spacing: .1em; }
+  .line.decl { font-weight: 700; }
+  .ctl { position: absolute; right: 4px; top: 8px; display: flex; gap: 4px; }
+  .ctl button { font-size: 13px; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #57482f; background: #241d15; color: #cbbd97; cursor: pointer; }
+  .ctl button.on { background: #8c2f1d; color: #ffe9c9; border-color: #c05a3a; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .bar button { font: inherit; font-size: 14px; padding: 9px 18px; border-radius: 8px; border: 1px solid #6b5836; background: #241d15; color: #e6d7b5; cursor: pointer; }
+  .bar button.primary { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; font-weight: 700; }
+  #roll2 { display: none; width: 100%; margin-top: 14px; font: inherit; font-size: 16px; font-weight: 700; padding: 13px; border-radius: 8px; border: 1px solid #c05a3a; background: #8c2f1d; color: #fff2df; cursor: pointer; }
+  @media (max-width: 800px) { #roll2 { display: block; } .line { font-size: 15px; } }
+  footer { text-align: center; color: #8d7c5c; font-size: 12px; margin-top: 22px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sub">CHANT-ENGINE DAI-SAKU ｜ SPEECH GENERATOR</div>
+    <h1>諸君、私は○○が好きだ</h1>
+    <div class="sub">（作品名は未定・試作版）</div>
+  </header>
+  <hr class="rule">
+  <div class="subjects" id="subjects"></div>
+  <div class="speech" id="speech"></div>
+  <button id="roll2" type="button">✦ 演説を生成</button>
+  <div class="bar">
+    <button id="roll" class="primary" type="button">✦ 演説を生成</button>
+    <button id="undo" type="button">ひとつ戻す</button>
+    <button id="reset" type="button">初期演説に戻す</button>
+    <button id="copy" type="button">全文コピー</button>
+    <button id="png" type="button">PNG 保存</button>
+    <button id="share" type="button">共有URLをコピー</button>
+  </div>
+  <footer>
+    <p>非公式パロディ作品 ｜ 題材の切替で固定解除<br>編集内容はページを閉じると消えます。共有URLは候補の並びだけを表し、固定・編集は含まれません。</p>
+  </footer>
+</div>
+
+<script src="chant-engine/engine.js?v=1"></script>
+<script src="chant-engine/adapters/speech.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script>
+(function () {
+  const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
+  const speechEl = document.getElementById('speech');
+  const subjectsEl = document.getElementById('subjects');
+
+  data.forEach((row, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = row.name;
+    b.dataset.pack = String(k);
+    b.addEventListener('click', () => { engine.setPack(String(k)); render(); });
+    subjectsEl.appendChild(b);
+  });
+
+  function blockText(line) { return Array.isArray(line) ? line.join('\n') : String(line); }
+
+  function render() {
+    const state = engine.getState();
+    [...subjectsEl.children].forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
+    const lines = engine.getLines();
+    const voices = engine.getVoices();
+    speechEl.innerHTML = '';
+    lines.forEach((line, ui) => {
+      const div = document.createElement('div');
+      div.className = 'line' + (voices[ui] === 'crowd' ? ' crowd' : '') + (ui === 0 ? ' decl' : '') + (ui === lines.length - 1 ? ' finale' : '');
+      if (engine.isLocked(ui)) div.classList.add('locked');
+      const txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = blockText(line);
+      txt.title = '押すと編集できます';
+      txt.addEventListener('click', () => {
+        const cur = blockText(line);
+        const v = prompt('この節を編集します（編集すると固定されます）', cur);
+        if (v == null || v === cur) return;
+        engine.setEdit(ui, v.includes('\n') ? v.split('\n') : v);
+        render();
+      });
+      div.appendChild(txt);
+      const hasSlots = [1, 2, 3, 4, 5].includes(ui);
+      if (hasSlots) {
+        const ctl = document.createElement('span');
+        ctl.className = 'ctl';
+        const lock = document.createElement('button');
+        lock.type = 'button';
+        lock.textContent = engine.isLocked(ui) ? '🔒' : '🔓';
+        lock.className = engine.isLocked(ui) ? 'on' : '';
+        lock.title = '固定／解除';
+        lock.addEventListener('click', () => { engine.toggleLock(ui); render(); });
+        const reroll = document.createElement('button');
+        reroll.type = 'button';
+        reroll.textContent = '↻';
+        reroll.title = 'この節だけ再抽選';
+        reroll.addEventListener('click', () => { engine.rollUnit(ui); render(); });
+        ctl.appendChild(lock); ctl.appendChild(reroll);
+        div.appendChild(ctl);
+      }
+      speechEl.appendChild(div);
+    });
+  }
+
+  function doRoll() { engine.rollAll(); render(); }
+  document.getElementById('roll').addEventListener('click', doRoll);
+  document.getElementById('roll2').addEventListener('click', doRoll);
+  document.getElementById('undo').addEventListener('click', () => { engine.undo(); render(); });
+  document.getElementById('reset').addEventListener('click', () => { engine.reset(); render(); });
+  document.getElementById('copy').addEventListener('click', async (ev) => {
+    try { await navigator.clipboard.writeText(engine.getCopyText()); ev.target.textContent = 'コピーしました'; setTimeout(() => { ev.target.textContent = '全文コピー'; }, 1200); } catch (e) { alert('コピーに失敗しました'); }
+  });
+  document.getElementById('share').addEventListener('click', async (ev) => {
+    const url = location.href.split('#')[0] + '#s=' + engine.encodeShare();
+    history.replaceState(null, '', url);
+    try { await navigator.clipboard.writeText(url); ev.target.textContent = 'URLをコピーしました'; setTimeout(() => { ev.target.textContent = '共有URLをコピー'; }, 1200); } catch (e) { prompt('共有URL', url); }
+  });
+  document.getElementById('png').addEventListener('click', () => {
+    const lines = engine.getLines();
+    const voices = engine.getVoices();
+    const flat = [];
+    lines.forEach((line, ui) => {
+      const parts = Array.isArray(line) ? line : [String(line)];
+      parts.forEach((p) => flat.push({ text: p, voice: voices[ui], finale: ui === lines.length - 1, decl: ui === 0 }));
+      flat.push({ text: '', gap: true });
+    });
+    const W = 1200, M = 84;
+    const cv = document.createElement('canvas');
+    const cx = cv.getContext('2d');
+    function fontFor(f) { return (f.finale ? '700 44px' : f.voice === 'crowd' ? '700 36px' : f.decl ? '700 30px' : '30px') + ' "Hiragino Mincho ProN", "Yu Mincho", serif'; }
+    function wrap(text, font) {
+      cx.font = font;
+      const out = [];
+      let cur = '';
+      for (const ch of text) {
+        if (cx.measureText(cur + ch).width > W - M * 2 && cur) { out.push(cur); cur = ch; } else cur += ch;
+      }
+      if (cur) out.push(cur);
+      return out.length ? out : [''];
+    }
+    let H = 120;
+    const drawn = [];
+    flat.forEach((f) => {
+      if (f.gap) { H += 26; return; }
+      const font = fontFor(f);
+      const rows = wrap(f.text, font);
+      drawn.push({ rows, font, voice: f.voice, finale: f.finale });
+      H += rows.length * 52 + 10;
+    });
+    H += 90;
+    cv.width = W; cv.height = H;
+    const g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#201913'); g.addColorStop(1, '#14100c');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    cx.strokeStyle = '#6b5836'; cx.lineWidth = 3; cx.strokeRect(18, 18, W - 36, H - 36);
+    cx.fillStyle = '#b8a888'; cx.font = '24px serif'; cx.textAlign = 'center';
+    cx.fillText('―― 演 説 ――', W / 2, 74);
+    let y = 140;
+    drawn.forEach((d) => {
+      cx.font = d.font;
+      cx.fillStyle = d.finale ? '#e2603f' : d.voice === 'crowd' ? '#e8b34b' : '#ece5d8';
+      cx.textAlign = d.voice === 'crowd' || d.finale ? 'center' : 'left';
+      d.rows.forEach((r) => { cx.fillText(r, d.voice === 'crowd' || d.finale ? W / 2 : M, y); y += 52; });
+      y += 36;
+    });
+    const a = document.createElement('a');
+    a.download = 'speech.png';
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  });
+
+  const m = /#s=([A-Za-z0-9%.+\-,_:~]+)/.exec(location.hash || '');
+  if (m) engine.decodeShare(m[1]);
+  render();
+})();
+</script>
+</body>
+</html>

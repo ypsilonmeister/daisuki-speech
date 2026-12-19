@@ -1,0 +1,3 @@
+[submodule "chant-engine"]
+	path = chant-engine
+	url = https://github.com/ypsilonmeister/chant-engine.git
