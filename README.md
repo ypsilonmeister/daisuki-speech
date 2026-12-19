@@ -10,11 +10,11 @@
   （徹夜／争奪戦／課金／二度寝／爆買い）が対応づいています
 - 様態は池16件から8件、場所は池20件から10件（2件ずつ改行）、情景は池28件
   から10〜13件を畳みかけ、呼びかけは問いが3段に強くなります
-  （chant-engine v0.8.0 の可変長列挙）
+  （chant-engine v0.8.1 の可変長列挙）
 - 群衆の応答は演説者とは別の声として表示・PNGに出ます（行の声: crowd）
 
 状態管理・抽選は共有コア [chant-engine](https://github.com/ypsilonmeister/chant-engine)
-（git submodule、v0.8.0）に委譲しています。姉妹作は
+（git submodule、v0.8.1）に委譲しています。姉妹作は
 黒棺詠唱ジェネレーターと聖買戦争 ｜ Unlimited Cart Works です。
 
 ## 公開ページ

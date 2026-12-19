@@ -1,4 +1,4 @@
-// 演説ジェネレーターの検証: 語彙データの形式と、chant-engine 結合での生成構造（v0.8.0: 原文の構成・量・後半つき＋広い池）。
+// 演説ジェネレーターの検証: 語彙データの形式と、chant-engine 結合での生成構造（v0.8.1: 原文の構成・量・後半つき＋広い池）。
 // 使い方: node verify.js（chant-engine のチェックアウトが必要）
 const fs = require('fs');
 const path = require('path');
