@@ -16,6 +16,9 @@
   .subjects { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 20px; }
   .subjects button { font: inherit; font-size: 14px; padding: 7px 16px; border: 1px solid #6b5836; background: #221b14; color: #d9c9a3; border-radius: 999px; cursor: pointer; }
   .subjects button.active { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; }
+  .cat { margin-bottom: 12px; }
+  .cat h2 { font-size: 12px; letter-spacing: .35em; color: #9a865e; margin: 14px 0 6px; font-weight: 400; }
+  .cat .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .speech { background: linear-gradient(180deg, #1f1913, #1a1510); border: 1px solid #4a3d2c; border-radius: 10px; padding: 28px 26px; }
   .line { position: relative; padding: 10px 44px 10px 6px; border-radius: 8px; font-size: 17px; line-height: 1.9; white-space: pre-wrap; }
   .line + .line { margin-top: 8px; }
@@ -60,29 +63,42 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=10"></script>
-<script src="chant-engine/adapters/speech.js?v=10"></script>
-<script src="data.js?v=10"></script>
+<script src="chant-engine/engine.js?v=11"></script>
+<script src="chant-engine/adapters/speech.js?v=11"></script>
+<script src="data.js?v=11"></script>
 <script>
 (function () {
   const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
   const speechEl = document.getElementById('speech');
   const subjectsEl = document.getElementById('subjects');
 
+  const catGroups = new Map();
   data.forEach((row, k) => {
+    const cat = row.cat || 'その他';
+    if (!catGroups.has(cat)) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cat';
+      const h = document.createElement('h2');
+      h.textContent = cat;
+      const r = document.createElement('div');
+      r.className = 'row';
+      wrap.appendChild(h); wrap.appendChild(r);
+      subjectsEl.appendChild(wrap);
+      catGroups.set(cat, r);
+    }
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = row.name;
     b.dataset.pack = String(k);
     b.addEventListener('click', () => { engine.setPack(String(k)); render(); });
-    subjectsEl.appendChild(b);
+    catGroups.get(cat).appendChild(b);
   });
 
   function blockText(line) { return Array.isArray(line) ? line.join('\n') : String(line); }
 
   function render() {
     const state = engine.getState();
-    [...subjectsEl.children].forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
+    subjectsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
     const lines = engine.getLines();
     const voices = engine.getVoices();
     speechEl.innerHTML = '';

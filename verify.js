@@ -17,7 +17,7 @@ function check(name, cond, detail) {
 check('題材が3件以上', DATA.length >= 3, DATA.length + '件');
 DATA.forEach((row) => {
   const frames = ['kinds', 'places', 'scenes', 'epithets', 'asks', 'troops', 'remind', 'finale2'];
-  check(row.name + ': 必須キーがそろっている', !!(row.name && row.result && row.fellows && row.endure && frames.every((f) => Array.isArray(row[f]))));
+  check(row.name + ': 必須キーがそろっている', !!(row.name && row.cat && row.result && row.fellows && row.endure && frames.every((f) => Array.isArray(row[f]))));
   check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い3／精鋭3／思い出2／号令3）',
     row.kinds.length === 16 && row.places.length === 20 && row.scenes.length === 28 && row.epithets.length >= 4 && row.asks.length === 3 && row.troops.length === 3 && row.remind.length === 2 && row.finale2.length === 3,
     [row.kinds.length, row.places.length, row.scenes.length, row.epithets.length, row.asks.length, row.troops.length, row.remind.length, row.finale2.length].join('/'));
