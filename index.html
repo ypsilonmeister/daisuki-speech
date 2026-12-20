@@ -58,6 +58,7 @@
   <button id="roll2" type="button">✦ 演説を生成</button>
   <div class="bar">
     <button id="roll" class="primary" type="button">✦ 演説を生成</button>
+    <button id="shuffle2" type="button">後半シャッフル</button>
     <button id="undo" type="button">ひとつ戻す</button>
     <button id="reset" type="button">初期演説に戻す</button>
     <button id="copy" type="button">全文コピー</button>
@@ -69,9 +70,9 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=25"></script>
-<script src="chant-engine/adapters/speech.js?v=25"></script>
-<script src="data.js?v=25"></script>
+<script src="chant-engine/engine.js?v=26"></script>
+<script src="chant-engine/adapters/speech.js?v=26"></script>
+<script src="data.js?v=26"></script>
 <script>
 (function () {
   const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
@@ -180,6 +181,7 @@
   }
 
   function doRoll() { engine.rollAll(); render(); }
+  document.getElementById('shuffle2').addEventListener('click', () => { engine.rollUnits([3, 6, 8, 9, 10]); render(); });
   document.getElementById('roll').addEventListener('click', doRoll);
   document.getElementById('roll2').addEventListener('click', doRoll);
   document.getElementById('undo').addEventListener('click', () => { engine.undo(); render(); });
