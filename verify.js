@@ -18,9 +18,12 @@ check('題材が3件以上', DATA.length >= 3, DATA.length + '件');
 DATA.forEach((row) => {
   const frames = ['kinds', 'places', 'scenes', 'epithets', 'asks', 'troops', 'remind', 'finale2'];
   check(row.name + ': 必須キーがそろっている', !!(row.name && row.cat && row.result && row.fellows && row.endure && frames.every((f) => Array.isArray(row[f]))));
-  check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い3／精鋭3／思い出2／号令3）',
-    row.kinds.length === 16 && row.places.length === 20 && row.scenes.length === 28 && row.epithets.length >= 4 && row.asks.length === 3 && row.troops.length === 3 && row.remind.length === 2 && row.finale2.length === 3,
-    [row.kinds.length, row.places.length, row.scenes.length, row.epithets.length, row.asks.length, row.troops.length, row.remind.length, row.finale2.length].join('/'));
+  const endureArr = Array.isArray(row.endure) ? row.endure : [row.endure];
+  check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い3or5／堪え1or3／精鋭3or6／思い出2or4／号令3or6）',
+    row.kinds.length === 16 && row.places.length === 20 && row.scenes.length === 28 && row.epithets.length >= 4
+      && [3, 5].includes(row.asks.length) && [1, 3].includes(endureArr.length) && [3, 6].includes(row.troops.length)
+      && [2, 4].includes(row.remind.length) && [3, 6].includes(row.finale2.length),
+    [row.kinds.length, row.places.length, row.scenes.length, row.epithets.length, row.asks.length, endureArr.length, row.troops.length, row.remind.length, row.finale2.length].join('/'));
   check(row.name + ': 場所は全て「で」で終わる', row.places.every((p) => p.endsWith('で')));
   const ENDINGS = ['心がおどる', '感動すら覚える', '胸がすく', 'たまらない', '最高だ', '絶頂すら覚える', '悲しいものだ', '屈辱の極みだ'];
   check(row.name + ': 情景は「好きだ」で終わるか既知の受けの言葉を含む',
@@ -46,6 +49,7 @@ DATA.forEach((row) => {
   check(row.name + ': 問いは全て「望むか？」で終わる', row.asks.every((a) => a.endsWith('望むか？')));
   let dup = 0;
   frames.forEach((f) => { if (new Set(row[f]).size !== row[f].length) dup++; });
+  if (new Set(endureArr).size !== endureArr.length) dup++;
   check(row.name + ': 枠内の重複なし', dup === 0);
 });
 
@@ -78,11 +82,17 @@ DATA.forEach((row, k) => {
     if (!Array.isArray(values[2]) || values[2].length < 10 || values[2].length > 13) ok = false;
     if (new Set(values[0]).size !== values[0].length || new Set(values[1]).size !== values[1].length || new Set(values[2]).size !== values[2].length) ok = false;
     if (!lines[3][0].includes(row.name + 'を') || !lines[3][0].includes(row.name + 'を望んでいる')) ok = false;
-    if (lines[3].length !== 6 || lines[3][3] !== row.asks[0] || lines[3][4] !== row.asks[1] || lines[3][5] !== row.asks[2]) ok = false;
-    if (lines[6][1] !== row.endure) ok = false;
+    const orderedSubset = (drawn, pool) => {
+      const idx = drawn.map((d) => pool.indexOf(d));
+      return idx.every((v) => v >= 0) && idx.every((v, i) => i === 0 || idx[i - 1] < v);
+    };
+    if (lines[3].length !== 6 || !orderedSubset(lines[3].slice(3), row.asks)) ok = false;
+    const endurePool = Array.isArray(row.endure) ? row.endure : [row.endure];
+    if (lines[6].length !== 2 || !endurePool.includes(lines[6][1])) ok = false;
     if (lines[7][0] !== '大' + row.result + 'を！！' || lines[7][1] !== '一心不乱の大' + row.result + 'を！！') ok = false;
-    if (JSON.stringify(lines[8]) !== JSON.stringify(row.troops)) ok = false;
-    if (lines[9].length !== 5 || lines[9][2] !== '連中に' + row.remind[0] + 'を思い出させよう') ok = false;
+    if (lines[8].length !== 3 || !orderedSubset(lines[8], row.troops)) ok = false;
+    if (lines[9].length !== 5 || !orderedSubset(lines[9].slice(2, 4).map((s) => s.replace(/^連中に/, '').replace(/を思い出させよう$/, '')), row.remind)) ok = false;
+    if (lines[10].length !== 4 || !orderedSubset(lines[10].slice(0, 3), row.finale2)) ok = false;
     if (lines[10][lines[10].length - 1] !== 'さぁ諸君 地獄の' + row.result + 'を作るぞ') ok = false;
   }
   check(row.name + ': 40回生成で型が崩れない', ok);
