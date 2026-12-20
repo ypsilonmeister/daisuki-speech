@@ -163,11 +163,11 @@
     let H = 120;
     const drawn = [];
     flat.forEach((f) => {
-      if (f.gap) { H += 26; return; }
+      if (f.gap) { return; }
       const font = fontFor(f);
       const rows = wrap(f.text, font);
       drawn.push({ rows, font, voice: f.voice, finale: f.finale });
-      H += rows.length * 52 + 10;
+      H += rows.length * 52 + 36;
     });
     H += 90;
     cv.width = W; cv.height = H;
