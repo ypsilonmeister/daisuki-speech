@@ -70,12 +70,13 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=28"></script>
-<script src="chant-engine/adapters/speech.js?v=28"></script>
-<script src="data.js?v=28"></script>
+<script src="chant-engine/engine.js?v=29"></script>
+<script src="chant-engine/adapters/speech.js?v=29"></script>
+<script src="data.js?v=29"></script>
 <script>
 (function () {
-  const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
+  const speechCfg = SpeechAdapter.speechConfig(data);
+  const engine = ChantEngine.createChantEngine(speechCfg);
   const speechEl = document.getElementById('speech');
   const subjectsEl = document.getElementById('subjects');
 
@@ -158,7 +159,7 @@
         render();
       });
       div.appendChild(txt);
-      const hasSlots = [1, 2, 3].includes(ui);
+      const hasSlots = (speechCfg.units[ui].slots || []).length > 0;
       if (hasSlots) {
         const ctl = document.createElement('span');
         ctl.className = 'ctl';
