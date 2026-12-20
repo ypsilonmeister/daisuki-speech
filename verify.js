@@ -19,10 +19,10 @@ DATA.forEach((row) => {
   const frames = ['kinds', 'places', 'scenes', 'epithets', 'asks', 'troops', 'remind', 'finale2'];
   check(row.name + ': 必須キーがそろっている', !!(row.name && row.cat && row.result && row.fellows && row.endure && frames.every((f) => Array.isArray(row[f]))));
   const endureArr = Array.isArray(row.endure) ? row.endure : [row.endure];
-  check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い3or5／堪え1or3／精鋭3or6／思い出2or4／号令3or6）',
+  check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い5／堪え3／精鋭6／思い出4／号令6）',
     row.kinds.length === 16 && row.places.length === 20 && row.scenes.length === 28 && row.epithets.length >= 4
-      && [3, 5].includes(row.asks.length) && [1, 3].includes(endureArr.length) && [3, 6].includes(row.troops.length)
-      && [2, 4].includes(row.remind.length) && [3, 6].includes(row.finale2.length),
+      && row.asks.length === 5 && endureArr.length === 3 && row.troops.length === 6
+      && row.remind.length === 4 && row.finale2.length === 6,
     [row.kinds.length, row.places.length, row.scenes.length, row.epithets.length, row.asks.length, endureArr.length, row.troops.length, row.remind.length, row.finale2.length].join('/'));
   check(row.name + ': 場所は全て「で」で終わる', row.places.every((p) => p.endsWith('で')));
   const ENDINGS = ['心がおどる', '感動すら覚える', '胸がすく', 'たまらない', '最高だ', '絶頂すら覚える', '悲しいものだ', '屈辱の極みだ'];
