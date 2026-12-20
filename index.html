@@ -19,6 +19,7 @@
   .cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 2px; }
   .cats button { font: inherit; font-size: 12px; letter-spacing: .18em; padding: 5px 13px; border: 1px solid #4a3d2c; background: transparent; color: #9a865e; border-radius: 999px; cursor: pointer; }
   .cats button.on { background: #4a3d2c; border-color: #9a865e; color: #f3ead9; }
+  .cathint { text-align: center; color: #8d7c5c; font-size: 12px; letter-spacing: .2em; margin: 8px 0 14px; }
   .cat { margin-bottom: 12px; }
   .cat h2 { display: none; }
   .cat .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -51,6 +52,7 @@
   </header>
   <hr class="rule">
   <div class="cats" id="cats"></div>
+  <div class="cathint" id="cathint">大項目を選ぶと、題材が出ます</div>
   <div class="subjects" id="subjects"></div>
   <div class="speech" id="speech"></div>
   <button id="roll2" type="button">✦ 演説を生成</button>
@@ -67,9 +69,9 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=21"></script>
-<script src="chant-engine/adapters/speech.js?v=21"></script>
-<script src="data.js?v=21"></script>
+<script src="chant-engine/engine.js?v=22"></script>
+<script src="chant-engine/adapters/speech.js?v=22"></script>
+<script src="data.js?v=22"></script>
 <script>
 (function () {
   const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
@@ -110,20 +112,31 @@
     tab.addEventListener('click', () => selectCat(cat));
     catsEl.appendChild(tab);
   });
-  let selectedCat = data[0].cat || 'その他';
+  let selectedCat = null;
+  const cathintEl = document.getElementById('cathint');
   function selectCat(cat) {
     selectedCat = cat;
     catWraps.forEach((wrap, c) => { wrap.style.display = c === cat ? '' : 'none'; });
     catsEl.querySelectorAll('button').forEach((t) => t.classList.toggle('on', t.dataset.cat === cat));
+    if (cathintEl) cathintEl.style.display = cat ? 'none' : '';
   }
-  selectCat(selectedCat);
+  selectCat(null);
 
   function blockText(line) { return Array.isArray(line) ? line.join('\n') : String(line); }
 
+  let lastPackId = null;
+  let firstRender = true;
   function render() {
     const state = engine.getState();
     const packRow = data[Number(state.packId)];
-    if (packRow && (packRow.cat || 'その他') !== selectedCat) selectCat(packRow.cat || 'その他');
+    if (packRow) {
+      const cat = packRow.cat || 'その他';
+      const changed = !firstRender && state.packId !== lastPackId;
+      const fromShare = firstRender && (location.hash || '').includes('s=');
+      if ((changed || fromShare) && cat !== selectedCat) selectCat(cat);
+    }
+    lastPackId = state.packId;
+    firstRender = false;
     subjectsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
     const lines = engine.getLines();
     const voices = engine.getVoices();
