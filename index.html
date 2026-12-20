@@ -16,9 +16,12 @@
   .subjects { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 20px; }
   .subjects button { font: inherit; font-size: 14px; padding: 7px 16px; border: 1px solid #6b5836; background: #221b14; color: #d9c9a3; border-radius: 999px; cursor: pointer; }
   .subjects button.active { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 2px; }
+  .cats button { font: inherit; font-size: 12px; letter-spacing: .18em; padding: 5px 13px; border: 1px solid #4a3d2c; background: transparent; color: #9a865e; border-radius: 999px; cursor: pointer; }
+  .cats button.on { background: #4a3d2c; border-color: #9a865e; color: #f3ead9; }
   .cat { margin-bottom: 12px; }
-  .cat h2 { font-size: 12px; letter-spacing: .35em; color: #9a865e; margin: 14px 0 6px; font-weight: 400; }
-  .cat .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cat h2 { display: none; }
+  .cat .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .speech { background: linear-gradient(180deg, #1f1913, #1a1510); border: 1px solid #4a3d2c; border-radius: 10px; padding: 28px 26px; }
   .line { position: relative; padding: 10px 44px 10px 6px; border-radius: 8px; font-size: 17px; line-height: 1.9; white-space: pre-wrap; }
   .line + .line { margin-top: 8px; }
@@ -47,6 +50,7 @@
     <div class="sub">演説ジェネレーター</div>
   </header>
   <hr class="rule">
+  <div class="cats" id="cats"></div>
   <div class="subjects" id="subjects"></div>
   <div class="speech" id="speech"></div>
   <button id="roll2" type="button">✦ 演説を生成</button>
@@ -63,9 +67,9 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=20"></script>
-<script src="chant-engine/adapters/speech.js?v=20"></script>
-<script src="data.js?v=20"></script>
+<script src="chant-engine/engine.js?v=21"></script>
+<script src="chant-engine/adapters/speech.js?v=21"></script>
+<script src="data.js?v=21"></script>
 <script>
 (function () {
   const engine = ChantEngine.createChantEngine(SpeechAdapter.speechConfig(data));
@@ -94,10 +98,32 @@
     catGroups.get(cat).appendChild(b);
   });
 
+  const catsEl = document.getElementById('cats');
+  const catWraps = new Map();
+  subjectsEl.querySelectorAll('.cat').forEach((wrap) => {
+    const cat = wrap.querySelector('h2').textContent;
+    catWraps.set(cat, wrap);
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = cat;
+    tab.dataset.cat = cat;
+    tab.addEventListener('click', () => selectCat(cat));
+    catsEl.appendChild(tab);
+  });
+  let selectedCat = data[0].cat || 'その他';
+  function selectCat(cat) {
+    selectedCat = cat;
+    catWraps.forEach((wrap, c) => { wrap.style.display = c === cat ? '' : 'none'; });
+    catsEl.querySelectorAll('button').forEach((t) => t.classList.toggle('on', t.dataset.cat === cat));
+  }
+  selectCat(selectedCat);
+
   function blockText(line) { return Array.isArray(line) ? line.join('\n') : String(line); }
 
   function render() {
     const state = engine.getState();
+    const packRow = data[Number(state.packId)];
+    if (packRow && (packRow.cat || 'その他') !== selectedCat) selectCat(packRow.cat || 'その他');
     subjectsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
     const lines = engine.getLines();
     const voices = engine.getVoices();
