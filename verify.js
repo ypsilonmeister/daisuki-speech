@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { createChantEngine } = require(path.join(__dirname, 'chant-engine', 'engine.js'));
-const { speechConfig } = require(path.join(__dirname, 'chant-engine', 'adapters', 'speech.js'));
+const { speechConfig, speechPools } = require(path.join(__dirname, 'chant-engine', 'adapters', 'speech.js'));
 
 const DATA = eval(fs.readFileSync(path.join(__dirname, 'data.js'), 'utf-8') + '\n; data');
 
@@ -92,6 +92,7 @@ DATA.forEach((row, k) => {
     if (lines[7][0] !== '大' + row.result + 'を！！' || lines[7][1] !== '一心不乱の大' + row.result + 'を！！') ok = false;
     if (lines[8].length !== 3 || !orderedSubset(lines[8], row.troops)) ok = false;
     if (lines[9].length !== 5 || !orderedSubset(lines[9].slice(2, 4).map((s) => s.replace(/^連中に/, '').replace(/を思い出させよう$/, '')), row.remind)) ok = false;
+    if (!speechPools.REMIND_OPEN1.includes(lines[9][0]) || !speechPools.REMIND_OPEN2.includes(lines[9][1]) || !speechPools.REMIND_CLOSE.includes(lines[9][4])) ok = false;
     if (lines[10].length !== 4 || !orderedSubset(lines[10].slice(0, 3), row.finale2)) ok = false;
     if (lines[10][lines[10].length - 1] !== 'さぁ諸君 地獄の' + row.result + 'を作るぞ') ok = false;
   }
