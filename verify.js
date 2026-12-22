@@ -80,6 +80,8 @@ DATA.forEach((row, k) => {
     if (!Array.isArray(values[0]) || values[0].length !== 8) ok = false;
     if (!Array.isArray(values[1]) || values[1].length !== 10) ok = false;
     if (!Array.isArray(values[2]) || values[2].length < 10 || values[2].length > 13) ok = false;
+    if (!values[2][values[2].length - 1].includes('屈辱の極みだ')) ok = false; // 情景は必ず屈辱で締める（v0.13.0 ensureKeys）
+    if (!values[2].some((s) => s.includes('悲しいものだ'))) ok = false;
     if (new Set(values[0]).size !== values[0].length || new Set(values[1]).size !== values[1].length || new Set(values[2]).size !== values[2].length) ok = false;
     if (!lines[3][0].includes(row.name + 'を') || !lines[3][0].includes(row.name + 'を望んでいる')) ok = false;
     const orderedSubset = (drawn, pool) => {
