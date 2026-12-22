@@ -70,9 +70,9 @@
   </footer>
 </div>
 
-<script src="chant-engine/engine.js?v=32"></script>
-<script src="chant-engine/adapters/speech.js?v=32"></script>
-<script src="data.js?v=32"></script>
+<script src="chant-engine/engine.js?v=33"></script>
+<script src="chant-engine/adapters/speech.js?v=33"></script>
+<script src="data.js?v=33"></script>
 <script>
 (function () {
   const speechCfg = SpeechAdapter.speechConfig(data);
@@ -252,6 +252,11 @@
   const m = /#s=([A-Za-z0-9%.+\-,_:~]+)/.exec(location.hash || '');
   if (m) engine.decodeShare(m[1]);
   render();
+  // 同じタブで共有URLへ移動したとき（ハッシュだけの変更）も、再読み込みなしで復元する
+  window.addEventListener('hashchange', () => {
+    const mm = /#s=([A-Za-z0-9%.+\-,_:~]+)/.exec(location.hash || '');
+    if (mm && engine.decodeShare(mm[1])) render();
+  });
 })();
 </script>
 </body>
