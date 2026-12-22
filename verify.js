@@ -30,13 +30,13 @@ DATA.forEach((row) => {
     row.scenes.every((s) => s.endsWith('好きだ') || ENDINGS.some((e) => s.includes(e))));
   const sceneRank = (s) => {
     const t = String(s).replace(/[！!。\s]+$/, '');
-    if (t.endsWith('屈辱の極みだ')) return 8;
-    if (t.includes('悲しいものだ')) return 7;
-    if (t.endsWith('絶頂すら覚える')) return 6;
-    if (t.endsWith('最高だ')) return 5;
-    if (t.endsWith('たまらない')) return 4;
+    if (t.endsWith('屈辱の極みだ')) return 9;
+    if (t.includes('悲しいものだ')) return 8;
+    if (t.endsWith('絶頂すら覚える')) return 7;
+    if (t.endsWith('最高だ')) return 6;
+    if (t.endsWith('たまらない')) return 5;
+    if (t.endsWith('感動すら覚える')) return 4;
     if (t.endsWith('胸がすく')) return 3;
-    if (t.endsWith('感動すら覚える')) return 3;
     if (t.endsWith('心がおどる')) return 2;
     if (t.endsWith('好きだ')) return 1;
     return 0;
