@@ -82,6 +82,10 @@ DATA.forEach((row, k) => {
     if (!Array.isArray(values[1]) || values[1].length !== 10) ok = false;
     if (!Array.isArray(values[2]) || values[2].length < 10 || values[2].length > 13) ok = false;
     if (!values[2][values[2].length - 1].includes('屈辱の極みだ')) ok = false; // 情景は必ず屈辱で締める（v0.13.0 ensureKeys）
+    // 高まる受けは各1回まで（同じ受けが連続・重複しない。v0.15.1）
+    const ENDINGS2 = ['心がおどる', '感動すら覚える', '胸がすく', 'たまらない', '最高だ', '絶頂すら覚える', '悲しいものだ', '屈辱の極みだ'];
+    const eKeys = values[2].map((s) => (s.endsWith('好きだ') ? null : ENDINGS2.find((e) => s.includes(e)))).filter(Boolean);
+    if (new Set(eKeys).size !== eKeys.length) ok = false;
     if (!values[2].some((s) => s.includes('悲しいものだ'))) ok = false;
     if (new Set(values[0]).size !== values[0].length || new Set(values[1]).size !== values[1].length || new Set(values[2]).size !== values[2].length) ok = false;
     if (!lines[3][0].includes(row.name + 'を') || !lines[3][0].includes(row.name + 'を望んでいる')) ok = false;
