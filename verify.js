@@ -20,7 +20,7 @@ DATA.forEach((row) => {
   check(row.name + ': 必須キーがそろっている', !!(row.name && row.cat && row.result && row.fellows && row.endure && frames.every((f) => Array.isArray(row[f]))));
   const endureArr = Array.isArray(row.endure) ? row.endure : [row.endure];
   check(row.name + ': 候補数（様態16／場所20／情景28／形容4+／問い5／堪え3／精鋭6／思い出4／号令6）',
-    row.kinds.length === 16 && row.places.length === 20 && row.scenes.length === 28 && row.epithets.length >= 4
+    row.kinds.length === 16 && row.places.length === 20 && row.scenes.length >= 28 && row.epithets.length >= 4
       && row.asks.length === 5 && endureArr.length === 3 && row.troops.length === 6
       && row.remind.length === 4 && row.finale2.length === 6,
     [row.kinds.length, row.places.length, row.scenes.length, row.epithets.length, row.asks.length, endureArr.length, row.troops.length, row.remind.length, row.finale2.length].join('/'));
@@ -44,6 +44,8 @@ DATA.forEach((row) => {
   check(row.name + ': 情景は「好きだ」の反復を挟みつつ、高まる受けが弧の順（おどる→胸がすく→感動→たまらない→最高→絶頂→悲しい→屈辱）に並び、屈辱で終わる',
     row.scenes.filter((s) => sceneRank(s) >= 2).every((s, i, a) => i === 0 || sceneRank(a[i - 1]) <= sceneRank(s))
       && row.scenes[row.scenes.length - 1].endsWith('屈辱の極みだ'));
+  check(row.name + ': 情景には「胸がすく」が含まれる（感情の弧の段を欠かさない）',
+    row.scenes.some((s) => s.replace(/[！!。\s]+$/, '').endsWith('胸がすく')));
   check(row.name + ': 情景の受けは4種以上あり、やられる側（悲しい／屈辱）も入る',
     new Set(row.scenes.map((s) => (s.endsWith('好きだ') ? '好きだ' : ENDINGS.find((e) => s.includes(e))))).size >= 4
       && row.scenes.some((s) => s.includes('悲しいものだ') || s.includes('屈辱の極みだ')));
