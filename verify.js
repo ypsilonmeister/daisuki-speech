@@ -41,8 +41,9 @@ DATA.forEach((row) => {
     if (t.endsWith('好きだ')) return 1;
     return 0;
   };
-  check(row.name + ': 情景は感情の弧（好きだ→おどる→…→絶頂→悲しい→屈辱）の順に並ぶ',
-    row.scenes.every((s, i) => i === 0 || sceneRank(row.scenes[i - 1]) <= sceneRank(s)));
+  check(row.name + ': 情景は「好きだ」の反復を挟みつつ、高まる受けが弧の順（おどる→胸がすく→感動→たまらない→最高→絶頂→悲しい→屈辱）に並び、屈辱で終わる',
+    row.scenes.filter((s) => sceneRank(s) >= 2).every((s, i, a) => i === 0 || sceneRank(a[i - 1]) <= sceneRank(s))
+      && row.scenes[row.scenes.length - 1].endsWith('屈辱の極みだ'));
   check(row.name + ': 情景の受けは4種以上あり、やられる側（悲しい／屈辱）も入る',
     new Set(row.scenes.map((s) => (s.endsWith('好きだ') ? '好きだ' : ENDINGS.find((e) => s.includes(e))))).size >= 4
       && row.scenes.some((s) => s.includes('悲しいものだ') || s.includes('屈辱の極みだ')));
