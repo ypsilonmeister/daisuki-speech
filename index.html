@@ -5,73 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>諸君、私は○○が好きだ ｜ 演説ジェネレーター</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; background: #171310; color: #ece5d8; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 48px; }
-  header { text-align: center; margin-bottom: 6px; }
-  h1 { font-size: 26px; letter-spacing: .14em; margin: 6px 0 2px; color: #f3ead9; }
-  .sub { color: #b8a888; font-size: 13px; letter-spacing: .2em; }
-  .rule { border: none; border-top: 1px solid #4a3d2c; margin: 16px auto; max-width: 420px; }
-  .subjects { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 20px; }
-  .subjects button { font: inherit; font-size: 14px; padding: 7px 16px; border: 1px solid #6b5836; background: #221b14; color: #d9c9a3; border-radius: 999px; cursor: pointer; }
-  .subjects button.active { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; }
-  .cats { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 2px; }
-  .cats button { font: inherit; font-size: 12px; letter-spacing: .18em; padding: 5px 13px; border: 1px solid #4a3d2c; background: transparent; color: #9a865e; border-radius: 999px; cursor: pointer; }
-  .cats button.on { background: #4a3d2c; border-color: #9a865e; color: #f3ead9; }
-  .cathint { text-align: center; color: #8d7c5c; font-size: 12px; letter-spacing: .2em; margin: 8px 0 14px; }
-  .cat { margin-bottom: 12px; }
-  .cat h2 { display: none; }
-  .cat .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .speech { background: linear-gradient(180deg, #1f1913, #1a1510); border: 1px solid #4a3d2c; border-radius: 10px; padding: 28px 26px; }
-  .line { position: relative; padding: 10px 72px 10px 6px; border-radius: 8px; font-size: 17px; line-height: 1.9; white-space: pre-wrap; }
-  .line + .line { margin-top: 8px; }
-  .line:hover { background: rgba(255, 240, 210, .04); }
-  .line.locked { background: rgba(232, 179, 75, .07); }
-  .line .txt { cursor: pointer; }
-  .line.crowd { text-align: center; font-size: 21px; font-weight: 700; color: #e8b34b; letter-spacing: .12em; }
-  .line.finale { text-align: center; font-size: 24px; font-weight: 700; color: #e2603f; letter-spacing: .1em; }
-  .line.decl { font-weight: 700; }
-  .ctl { position: absolute; right: 4px; top: 8px; display: flex; gap: 4px; }
-  .ctl button { font-size: 13px; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #57482f; background: #241d15; color: #cbbd97; cursor: pointer; }
-  .ctl button.on { background: #8c2f1d; color: #ffe9c9; border-color: #c05a3a; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
-  .bar button { font: inherit; font-size: 14px; padding: 9px 18px; border-radius: 8px; border: 1px solid #6b5836; background: #241d15; color: #e6d7b5; cursor: pointer; }
-  .bar button.primary { background: #8c2f1d; border-color: #c05a3a; color: #fff2df; font-weight: 700; }
-  #roll2 { display: none; width: 100%; margin-top: 14px; font: inherit; font-size: 16px; font-weight: 700; padding: 13px; border-radius: 8px; border: 1px solid #c05a3a; background: #8c2f1d; color: #fff2df; cursor: pointer; }
-  @media (max-width: 800px) { #roll2 { display: block; } .line { font-size: 15px; } }
-  footer { text-align: center; color: #8d7c5c; font-size: 12px; margin-top: 22px; line-height: 1.8; }
+  :root {color-scheme:dark;--ink:#f3e9d6;--gold:#e5bd77;--mute:#c3b398;--line:#584535;--sheet:#231c17;--red:#8d3224}
+  * {box-sizing:border-box}
+  body {margin:0;color:var(--ink);background:#171310;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+  button,select,textarea {font:inherit}
+  button,select {color:var(--ink);background:#30271f;border:1px solid #715c43;border-radius:5px;cursor:pointer}
+  button:disabled {opacity:.48;cursor:default}
+  :focus-visible {outline:3px solid var(--gold);outline-offset:2px}
+  .wrap {width:min(100%,880px);margin:auto;padding:22px clamp(12px,3vw,26px) 36px}
+  header {border-top:3px double var(--gold);padding:16px 0;text-align:center}
+  .kicker,.folio,.scene-no {font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.16em;color:var(--gold)}
+  h1 {font-size:clamp(24px,5vw,40px);letter-spacing:.06em;margin:8px 0 4px;line-height:1.3}
+  .sub {color:var(--mute);font-size:14px}
+  .picker {margin:7px 0 12px;border-block:1px solid var(--line);padding:0 0 8px}
+  .picker summary {padding:11px 2px;cursor:pointer;color:var(--mute)}
+  .picker summary strong {color:var(--ink)}
+  .picker:not([open]) {padding:0}
+  .cats,.cat .row,.bar {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .cats {padding:0 0 7px}
+  .cats button,.subjects button {font-size:14px;min-height:36px;padding:5px 10px}
+  .cats button.on,.subjects button.active,.ctl button.on {border-color:var(--gold);color:var(--gold);background:#463421}
+  .cathint {font-size:13px;color:var(--mute);margin:6px 0}
+  .cat h2 {display:none}
+  .document-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px}
+  .document-head h2 {margin:3px 0 0;font-size:clamp(20px,4vw,27px);line-height:1.4}
+  button.primary {background:var(--red);border-color:#cf7050;color:#fff2df;font-weight:700;padding:10px 13px;min-height:44px;white-space:nowrap}
+  .speech {border:1px solid var(--line);border-radius:8px;background:linear-gradient(#271e18,#1e1915)}
+  .navigator {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:6px 12px;background:#34291f;border-bottom:1px solid #755b40;font-size:13px}
+  .navigator select {min-height:36px;width:auto;max-width:100%;padding:2px 6px}
+  .line {padding:clamp(14px,3vw,26px) clamp(13px,4vw,42px);scroll-margin-top:64px}
+  .line + .line {border-top:1px solid var(--line)}
+  .line.locked {box-shadow:inset 3px 0 #b58a45}
+  .scene-head {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .scene-head h3 {font-size:14px;margin:0;color:var(--mute);line-height:1.5}
+  .ctl {display:flex;gap:4px;margin-left:auto}
+  .ctl button {font-size:12px;min-height:36px;padding:4px 8px}
+  .txt {font-size:clamp(16px,2vw,19px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;cursor:text}
+  .decl .txt {font-weight:700}
+  .crowd .txt,.finale .txt {text-align:center;font-weight:700;font-size:clamp(20px,3vw,25px)}
+  .crowd .txt {color:#f5c974}
+  .finale .txt {color:#f3987a}
+  .bar {margin:16px 0;justify-content:center}
+  .bar button {min-height:44px;padding:6px 10px;font-size:14px}
+  .note,footer {color:var(--mute);font-size:13px;line-height:1.75}
+  .note {margin:10px 0}
+  footer {text-align:center;margin-top:22px}
+  dialog {background:#251e18;color:var(--ink);border:1px solid var(--gold);border-radius:8px;width:min(36rem,calc(100% - 24px));max-height:90dvh;padding:18px}
+  dialog::backdrop {background:#0c0907bb}
+  dialog h2 {font-size:20px;margin:0 0 6px}
+  dialog textarea {display:block;resize:vertical;width:100%;height:clamp(5rem,31dvh,16rem);padding:9px;font-size:16px;color:var(--ink);background:#171310;border:1px solid var(--line);line-height:1.6}
+  dialog .bar {justify-content:flex-end;margin-bottom:0}
+  .notice {color:var(--gold);font-size:13px;margin:0;line-height:1.65}
+  #share-note {text-align:center}
+  @media (max-width:450px) {.wrap{padding-top:12px}.line{padding-inline:13px}.scene-head{gap:4px}.ctl button{padding-inline:6px}.scene-no{letter-spacing:0}}
+  @media print {.picker,.navigator,.ctl,.bar,#roll2,footer,.note,.notice{display:none}.line{break-inside:avoid}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <header>
-    <div class="sub">CHANT-ENGINE DAI-SAKU ｜ SPEECH GENERATOR</div>
+    <div class="kicker">DAISUKI SPEECH &nbsp; / &nbsp; 演説台本</div>
     <h1>諸君、私は○○が好きだ</h1>
-    <div class="sub">演説ジェネレーター</div>
+    <div class="sub">題材をひとつ。演説を十一節。</div>
   </header>
-  <hr class="rule">
-  <div class="cats" id="cats"></div>
-  <div class="cathint" id="cathint">大項目を選ぶと、題材が出ます</div>
-  <div class="subjects" id="subjects"></div>
-  <div class="speech" id="speech"></div>
-  <button id="roll2" type="button">✦ 演説を生成</button>
+  <details class="picker" id="picker">
+    <summary>題材を選ぶ　<span aria-hidden="true">／</span>　<strong id="subject-name"></strong></summary>
+    <div class="cats" id="cats" role="group" aria-label="分類"></div>
+    <p class="cathint" id="cathint">分類を選んでから題材を選んでください。</p>
+    <div class="subjects" id="subjects" role="group" aria-label="題材"></div>
+  </details>
+  <div class="document-head">
+    <div><span class="folio">演説台本　／　全11節</span><h2 id="script-title"></h2></div>
+    <button id="roll2" class="primary" type="button">演説を生成</button>
+  </div>
+  <p class="notice" id="action-note" role="status"></p>
+  <div class="speech">
+    <nav class="navigator" aria-label="台本の目次"><label for="scene-jump">節へ移動</label><select id="scene-jump"></select></nav>
+    <div id="speech"></div>
+  </div>
   <div class="bar">
-    <button id="roll" class="primary" type="button">✦ 演説を生成</button>
+    <button id="roll" class="primary" type="button">もう一度生成</button>
     <button id="shuffle2" type="button">後半シャッフル</button>
     <button id="undo" type="button">ひとつ戻す</button>
     <button id="reset" type="button">初期演説に戻す</button>
     <button id="copy" type="button">全文コピー</button>
     <button id="png" type="button">PNG 保存</button>
-    <button id="share" type="button">共有URLをコピー</button>
+    <button id="share" type="button" aria-describedby="share-note">共有URLをコピー</button>
   </div>
-  <footer>
-    <p>非公式パロディ作品 ｜ 題材の切替で固定解除<br>編集内容はページを閉じると消えます。共有URLは候補の並びだけを表し、固定・編集は含まれません。</p>
-  </footer>
-</div>
-
-<script src="chant-engine/engine.js?v=43"></script>
-<script src="chant-engine/adapters/speech.js?v=43"></script>
+  <p class="notice" id="export-status" role="status"></p>
+  <p class="note" id="share-note">共有URLには編集した本文と固定状態も含まれます。長いURLを貼れない場所では「全文コピー」を使えます。</p>
+  <footer>非公式パロディ作品 ｜ 題材を変えると固定・編集は解除されます。<br>ページを閉じる前に、残したい台本は共有URLや全文コピーで保存してください。</footer>
+</main>
+<dialog id="editor" aria-labelledby="edit-title">
+  <form id="edit-form">
+    <h2 id="edit-title"></h2>
+    <p class="note" id="edit-hint">改行を入れたまま編集できます。保存すると、この節を固定します。</p>
+    <textarea id="edit-value" aria-labelledby="edit-title" aria-describedby="edit-hint"></textarea>
+    <div class="bar"><button id="cancel-edit" type="button">キャンセル</button><button class="primary" type="submit">保存して固定</button></div>
+  </form>
+</dialog>
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <h2 id="copy-title">手動でコピー</h2>
+  <p class="note">下の欄を選択してコピーしてください。</p>
+  <textarea id="manual-copy" readonly aria-labelledby="copy-title"></textarea>
+  <div class="bar"><button id="close-copy" type="button">閉じる</button></div>
+</dialog>
+<script src="chant-engine/engine.js?v=44"></script>
+<script src="chant-engine/adapters/speech.js?v=44"></script>
 <script src="data.js?v=43"></script>
 <script>
 (function () {
@@ -98,7 +138,13 @@
     b.type = 'button';
     b.textContent = row.name;
     b.dataset.pack = String(k);
-    b.addEventListener('click', () => { engine.setPack(String(k)); render(); });
+    b.addEventListener('click', () => {
+      if (engine.getState().packId !== String(k)) engine.setPack(String(k));
+      render();
+      const picker = document.getElementById('picker');
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    });
     catGroups.get(cat).appendChild(b);
   });
 
@@ -119,85 +165,155 @@
   function selectCat(cat) {
     selectedCat = cat;
     catWraps.forEach((wrap, c) => { wrap.style.display = c === cat ? '' : 'none'; });
-    catsEl.querySelectorAll('button').forEach((t) => t.classList.toggle('on', t.dataset.cat === cat));
+    catsEl.querySelectorAll('button').forEach((t) => {
+      t.classList.toggle('on', t.dataset.cat === cat);
+      t.setAttribute('aria-pressed', String(t.dataset.cat === cat));
+    });
     if (cathintEl) cathintEl.style.display = cat ? 'none' : '';
   }
   selectCat(null);
 
   function blockText(line) { return Array.isArray(line) ? line.join('\n') : String(line); }
 
-  let lastPackId = null;
-  let firstRender = true;
-  function render() {
-    const state = engine.getState();
-    const packRow = data[Number(state.packId)];
-    if (packRow) {
-      const cat = packRow.cat || 'その他';
-      const changed = !firstRender && state.packId !== lastPackId;
-      const fromShare = firstRender && (location.hash || '').includes('s=');
-      if ((changed || fromShare) && cat !== selectedCat) selectCat(cat);
-    }
-    lastPackId = state.packId;
-    firstRender = false;
-    subjectsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.pack === state.packId));
-    const lines = engine.getLines();
-    const voices = engine.getVoices();
-    speechEl.innerHTML = '';
-    lines.forEach((line, ui) => {
-      const div = document.createElement('div');
-      div.className = 'line' + (voices[ui] === 'crowd' ? ' crowd' : '') + (ui === 0 ? ' decl' : '') + (ui === 5 || ui === lines.length - 1 ? ' finale' : '');
-      if (engine.isLocked(ui)) div.classList.add('locked');
-      const txt = document.createElement('span');
-      txt.className = 'txt';
-      txt.textContent = blockText(line);
-      txt.title = '押すと編集できます';
-      txt.addEventListener('click', () => {
-        const cur = blockText(line);
-        const v = prompt('この節を編集します（編集すると固定されます）', cur);
-        if (v == null || v === cur) return;
-        engine.setEdit(ui, v.includes('\n') ? v.split('\n') : v);
-        render();
-      });
-      div.appendChild(txt);
-      const hasSlots = (speechCfg.units[ui].slots || []).length > 0;
-      if (hasSlots) {
-        const ctl = document.createElement('span');
-        ctl.className = 'ctl';
-        const lock = document.createElement('button');
-        lock.type = 'button';
-        lock.textContent = engine.isLocked(ui) ? '🔒' : '🔓';
-        lock.className = engine.isLocked(ui) ? 'on' : '';
-        lock.title = '固定／解除';
-        lock.addEventListener('click', () => { engine.toggleLock(ui); render(); });
-        const reroll = document.createElement('button');
-        reroll.type = 'button';
-        reroll.textContent = '↻';
-        reroll.title = 'この節だけ再抽選';
-        reroll.addEventListener('click', () => { engine.rollUnit(ui); render(); });
-        ctl.appendChild(lock); ctl.appendChild(reroll);
-        div.appendChild(ctl);
-      }
-      speechEl.appendChild(div);
-    });
+  const names = ['宣言', '好きなものの列挙', '情景の畳みかけ', '呼びかけ', '群衆の応答', '決意', '握り拳', '大帰結の連呼', '精鋭紹介', '思い出させよう', '号令'];
+  const jump = document.getElementById('scene-jump');
+  const editor = document.getElementById('editor');
+  const input = document.getElementById('edit-value');
+  const note = document.getElementById('action-note');
+  const sections = [];
+  let editing = null, original = '', lastPackId = null;
+  names.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i); opt.textContent = String(i + 1).padStart(2, '0') + '　' + name;
+    jump.appendChild(opt);
+  });
+  function updateJump() {
+    const limit = jump.parentElement.getBoundingClientRect().bottom + 4;
+    let shown = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= limit) shown = i; });
+    jump.value = String(shown);
   }
-
-  function doRoll() { engine.rollAll(); render(); }
+  let frame = null;
+  window.addEventListener('scroll', () => {
+    if (frame === null) frame = requestAnimationFrame(() => { frame = null; updateJump(); });
+  }, { passive: true });
+  jump.addEventListener('change', () => {
+    const section = sections[Number(jump.value)];
+    section.querySelector('h3').focus({preventScroll:true});
+    section.scrollIntoView({block:'start'});
+  });
+  function openEditor(ui) {
+    editing = ui;
+    original = blockText(engine.getLines()[ui]);
+    document.getElementById('edit-title').textContent = '第' + (ui + 1) + '節「' + names[ui] + '」を編集';
+    input.value = original;
+    editor.showModal(); input.focus(); input.setSelectionRange(0, 0);
+  }
+  function finishEditor(save) {
+    const ui = editing;
+    if (ui === null) return;
+    if (save && input.value !== original) {
+      engine.setEdit(ui, input.value.includes('\n') ? input.value.split('\n') : input.value);
+    }
+    editor.close(); editing = null;
+    render();
+    sections[ui].querySelector('.edit').focus({preventScroll:true});
+  }
+  document.getElementById('edit-form').addEventListener('submit', (e) => { e.preventDefault(); finishEditor(true); });
+  document.getElementById('cancel-edit').addEventListener('click', () => finishEditor(false));
+  editor.addEventListener('cancel', (e) => { e.preventDefault(); finishEditor(false); });
+  function control(ui, label, css, action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = css; b.textContent = label;
+    b.setAttribute('aria-label', names[ui] + '：' + label);
+    b.addEventListener('click', action);
+    return b;
+  }
+  function render() {
+    document.getElementById('export-status').textContent = '';
+    const state = engine.getState(), packRow = data[Number(state.packId)];
+    if (packRow && state.packId !== lastPackId) selectCat(packRow.cat || 'その他');
+    lastPackId = state.packId;
+    document.getElementById('subject-name').textContent = packRow.name;
+    document.getElementById('script-title').textContent = '「' + packRow.name + '」の演説';
+    subjectsEl.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pack === state.packId);
+      b.setAttribute('aria-pressed', String(b.dataset.pack === state.packId));
+    });
+    const lines = engine.getLines(), voices = engine.getVoices();
+    const active = document.activeElement, activeIndex = sections.findIndex(s => s.contains(active));
+    const key = active && active.dataset ? active.dataset.key : null;
+    sections.length = 0; speechEl.replaceChildren();
+    lines.forEach((line, ui) => {
+      const locked = engine.isLocked(ui), hasSlots = speechCfg.units[ui].slots.length > 0;
+      const div = document.createElement('section');
+      div.className = 'line' + (voices[ui] === 'crowd' ? ' crowd' : '') + (ui === 0 ? ' decl' : '') + (ui === 5 || ui === lines.length - 1 ? ' finale' : '') + (locked ? ' locked' : '');
+      const head = document.createElement('div'); head.className = 'scene-head';
+      const num = document.createElement('span'); num.className = 'scene-no';
+      num.textContent = String(ui + 1).padStart(2, '0');
+      const name = document.createElement('h3'); name.tabIndex = -1; name.textContent = names[ui];
+      const ctl = document.createElement('div'); ctl.className = 'ctl';
+      const edit = control(ui, '編集', 'edit', () => openEditor(ui)); edit.dataset.key = 'edit'; ctl.appendChild(edit);
+      if (hasSlots || locked) {
+        const lock = control(ui, locked ? '固定中' : '固定', locked ? 'lock on' : 'lock', () => { engine.toggleLock(ui); render(); });
+        lock.setAttribute('aria-pressed', String(locked)); lock.dataset.key = 'lock'; ctl.appendChild(lock);
+      }
+      if (hasSlots) {
+        const reroll = control(ui, '引き直す', 'reroll', () => { engine.rollUnit(ui); render(); });
+        reroll.disabled = locked; reroll.dataset.key = 'reroll'; ctl.appendChild(reroll);
+      }
+      head.append(num, name, ctl);
+      const txt = document.createElement('p'); txt.className = 'txt'; txt.textContent = blockText(line);
+      txt.addEventListener('click', () => openEditor(ui));
+      div.append(head, txt); speechEl.appendChild(div); sections.push(div);
+    });
+    if (activeIndex >= 0 && key) {
+      const b = sections[activeIndex].querySelector('[data-key="' + key + '"]') || sections[activeIndex].querySelector('.edit');
+      b.focus({preventScroll:true});
+    }
+    document.getElementById('undo').disabled = !engine.historyLength();
+    updateJump();
+  }
+  function doRoll() {
+    const changed = engine.rollAll(); render();
+    note.textContent = changed ? '固定した節を残して生成しました。' : '抽選できる節はすべて固定されています。';
+  }
   document.getElementById('shuffle2').addEventListener('click', () => { engine.rollUnits([3, 6, 8, 9, 10]); render(); });
   document.getElementById('roll').addEventListener('click', doRoll);
   document.getElementById('roll2').addEventListener('click', doRoll);
-  document.getElementById('undo').addEventListener('click', () => { engine.undo(); render(); });
-  document.getElementById('reset').addEventListener('click', () => { engine.reset(); render(); });
-  document.getElementById('copy').addEventListener('click', async (ev) => {
-    try { await navigator.clipboard.writeText(engine.getCopyText()); ev.target.textContent = 'コピーしました'; setTimeout(() => { ev.target.textContent = '全文コピー'; }, 1200); } catch (e) { alert('コピーに失敗しました'); }
-  });
-  document.getElementById('share').addEventListener('click', async (ev) => {
-    const url = location.href.split('#')[0] + '#s=' + engine.encodeShare();
-    history.replaceState(null, '', url);
-    try { await navigator.clipboard.writeText(url); ev.target.textContent = 'URLをコピーしました'; setTimeout(() => { ev.target.textContent = '共有URLをコピー'; }, 1200); } catch (e) { prompt('共有URL', url); }
+  document.getElementById('undo').addEventListener('click', () => { engine.undo(); render(); note.textContent = ''; });
+  document.getElementById('reset').addEventListener('click', () => { engine.reset(); render(); note.textContent = ''; });
+  const copyDialog = document.getElementById('copy-dialog');
+  const manualCopy = document.getElementById('manual-copy');
+  function manual(title, text) {
+    document.getElementById('copy-title').textContent = title;
+    manualCopy.value = text; copyDialog.showModal(); manualCopy.focus(); manualCopy.select();
+  }
+  document.getElementById('close-copy').addEventListener('click', () => copyDialog.close());
+  async function copy(button, text, title, done) {
+    try { await navigator.clipboard.writeText(text); button.textContent = done; }
+    catch (e) { manual(title, text); }
+    setTimeout(() => { button.textContent = title; }, 1400);
+  }
+  document.getElementById('copy').addEventListener('click', (ev) => copy(ev.currentTarget, engine.getCopyText(), '全文コピー', 'コピーしました'));
+  document.getElementById('share').addEventListener('click', (ev) => {
+    const button = ev.currentTarget;
+    let token;
+    try { token = engine.encodeSnapshot(); }
+    catch (e) { document.getElementById('export-status').textContent = 'この台本は共有URLに収まりません。「全文コピー」で保存してください。'; return; }
+    const base = location.protocol === 'file:' ? 'https://ypsilonmeister.github.io/daisuki-speech/' : location.href.split('#')[0];
+    const url = base + '#s=' + token;
+    try { history.replaceState(null, '', '#s=' + token); } catch (e) { /* コピーは履歴更新なしでもできる */ }
+    copy(button, url, '共有URLをコピー', 'URLをコピーしました');
   });
   document.getElementById('png').addEventListener('click', () => {
+    const exportStatus = document.getElementById('export-status');
+    const tooLong = 'この台本は1枚のPNGに収まりません。「全文コピー」を使うか編集した節を短くしてください。';
+    exportStatus.textContent = '';
     const lines = engine.getLines();
     const voices = engine.getVoices();
+    // 編集に上限は設けない。端末の単一キャンバスを超える場合だけ書き出しを断る。
+    if (engine.getCopyText().length > 16000) { exportStatus.textContent = tooLong; return; }
     const flat = [];
     lines.forEach((line, ui) => {
       const parts = Array.isArray(line) ? line : [String(line)];
@@ -228,13 +344,14 @@
       H += rows.length * 52 + 36;
     });
     H += 90;
+    if (H > 10000) { exportStatus.textContent = tooLong; return; }
     cv.width = W; cv.height = H;
     const g = cx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#201913'); g.addColorStop(1, '#14100c');
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
     cx.strokeStyle = '#6b5836'; cx.lineWidth = 3; cx.strokeRect(18, 18, W - 36, H - 36);
     cx.fillStyle = '#b8a888'; cx.font = '24px serif'; cx.textAlign = 'center';
-    cx.fillText('―― 演 説 ――', W / 2, 74);
+    cx.fillText('演説台本　／　' + engine.getPack().name, W / 2, 74);
     let y = 140;
     drawn.forEach((d) => {
       cx.font = d.font;
@@ -243,19 +360,33 @@
       d.rows.forEach((r) => { cx.fillText(r, d.voice === 'crowd' || d.finale ? W / 2 : M, y); y += 52; });
       y += 36;
     });
-    const a = document.createElement('a');
-    a.download = 'speech.png';
-    a.href = cv.toDataURL('image/png');
-    a.click();
+    const subject = engine.getPack().name;
+    cv.toBlob((blob) => {
+      if (!blob) { exportStatus.textContent = 'PNGを作成できませんでした。「全文コピー」でも保存できます。'; return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = '演説台本-' + subject + '.png'; a.href = url; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }, 'image/png');
   });
 
-  const m = /#s=([A-Za-z0-9%.+\-,_:~]+)/.exec(location.hash || '');
-  if (m) engine.decodeShare(m[1]);
-  render();
-  // 同じタブで共有URLへ移動したとき（ハッシュだけの変更）も、再読み込みなしで復元する
+  function loadHash() {
+    const hash = location.hash;
+    if (!hash.startsWith('#s=')) return false;
+    if (engine.decodeShare(hash.slice(3))) {
+      note.textContent = hash.startsWith('#s=v1.') ? '旧形式のURLを現在の候補一覧で開きました。' : '共有された台本を開きました。';
+      return true;
+    } else {
+      note.textContent = 'この共有URLは読み込めません。表示中の台本は変更していません。';
+      return false;
+    }
+  }
+  loadHash(); render();
   window.addEventListener('hashchange', () => {
-    const mm = /#s=([A-Za-z0-9%.+\-,_:~]+)/.exec(location.hash || '');
-    if (mm && engine.decodeShare(mm[1])) render();
+    if (!loadHash()) return;
+    if (editor.open) finishEditor(false);
+    if (copyDialog.open) copyDialog.close();
+    render();
   });
 })();
 </script>
