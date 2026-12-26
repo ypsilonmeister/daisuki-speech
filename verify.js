@@ -112,5 +112,21 @@ DATA.forEach((row, k) => {
   check(row.name + ': 群衆の声は crowd', e.getVoices()[4] === 'crowd');
 });
 
+// データを破壊しない改訂の代用: 列挙・情景の池を逆順にした新版へ、編集を含む旧版の台本を渡す。
+{
+  const old = createChantEngine(speechConfig(DATA, { rng: seeded(226) }));
+  old.rollAll(); old.setEdit(4, ['会場の声', '二行目です。']);
+  const wanted = old.getLines();
+  const later = DATA.map(row => ({ ...row, kinds: row.kinds.slice().reverse(), scenes: row.scenes.slice().reverse() }));
+  const next = createChantEngine(speechConfig(later));
+  check('旧v1リンクは位置情報として今も開けるが、変更前の本文には戻せない',
+    next.decodeShare(old.encodeShare()) && JSON.stringify(next.getLines()[2]) !== JSON.stringify(wanted[2]));
+  check('v2リンクは候補改訂後も全11節・群衆の複数行編集・固定を復元',
+    next.decodeShare(old.encodeSnapshot()) && JSON.stringify(next.getLines()) === JSON.stringify(wanted) && next.isLocked(4));
+  const history = next.historyLength();
+  check('壊れたv2は台本やUndoを変更しない',
+    !next.decodeShare('v2.not-a-snapshot') && JSON.stringify(next.getLines()) === JSON.stringify(wanted) && next.historyLength() === history);
+}
+
 console.log(failures === 0 ? '\nALL PASS' : '\n' + failures + ' FAILURES');
 process.exit(failures ? 1 : 0);
